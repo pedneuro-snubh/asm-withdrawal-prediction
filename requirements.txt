@@ -1,0 +1,12 @@
+# Versions the published results were produced with (Python 3.12.3).
+# scikit-learn changes defaults between minor releases; keep these pins to reproduce.
+numpy==2.4.6
+pandas==3.0.3
+scikit-learn==1.9.0
+scipy==1.18.0
+xgboost==3.4.1
+lightgbm==4.7.0
+shap==0.52.0
+matplotlib==3.11.0
+joblib==1.5.3
+PyYAML==6.0.3

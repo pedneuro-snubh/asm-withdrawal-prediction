@@ -1,0 +1,19 @@
+random_state: 42
+
+modeling:
+  inner_cv_splits: 5
+  outer_cv_splits: 5
+  outer_cv_repeats: 3
+
+calibration:
+  # Platt scaling of the selected model, fitted on development data by
+  # patient-grouped cross-validation. Sensitivity analysis only.
+  cv: 5
+
+data:
+  synthetic:
+    development: data/synthetic/development.csv
+    temporal: data/synthetic/temporal.csv
+  real:
+    development: data/real/development.csv
+    temporal: data/real/temporal.csv

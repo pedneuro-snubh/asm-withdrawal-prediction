@@ -1,0 +1,15 @@
+# Patient data never enters this repository. Only the synthetic demo is tracked.
+data/*
+!data/README.md
+!data/synthetic/
+
+# Every output, including models and per-patient predictions.
+results/
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.idea/
+.vscode/
