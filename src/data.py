@@ -2,8 +2,9 @@
 Load the development and temporal samples and derive the two analysis cohorts.
 
 Both inputs are flat CSVs in one format (see data/README.md): `patient_id`, the
-outcome `Withdrawal status` (1 = successful withdrawal) and 16 encoded
-predictors. The self-limited-excluded cohort is derived, not supplied: it is
+outcome `Withdrawal status` (1 = successful withdrawal), 16 encoded predictors
+and `Abnormal EEG at start of withdrawal`, which is not a predictor: it is read
+only by src/comparators.py and kept out of the model frames here. The self-limited-excluded cohort is derived, not supplied: it is
 every row with `Classified as self-limited epilepsy == 0`, with that column
 dropped.
 """
@@ -18,9 +19,11 @@ logger = logging.getLogger(__name__)
 ID_COL = "patient_id"
 TARGET = "Withdrawal status"
 SELF_LIMITED = "Classified as self-limited epilepsy"
+# Inputs of the published comparator scores that are not model predictors.
+NOT_PREDICTORS = ("Abnormal EEG at start of withdrawal",)
 COHORTS = ("all_epilepsies", "self_limited_excluded")
 DISPLAY = {
-    "all_epilepsies": "All epilepsies",
+    "all_epilepsies": "All types of epilepsies",
     "self_limited_excluded": "Self-limited epilepsies excluded",
 }
 # A count that is 0/1 in one sample is still a count, and must be scaled like
@@ -35,7 +38,7 @@ def _read(path: Path) -> pd.DataFrame:
     if ID_COL not in df.columns or TARGET not in df.columns:
         raise KeyError(f"{path}: needs '{ID_COL}' and '{TARGET}' columns.")
 
-    frame = df.drop(columns=[ID_COL])
+    frame = df.drop(columns=[ID_COL, *[c for c in NOT_PREDICTORS if c in df.columns]])
     # dtypes drive preprocessing: bool passes through, numbers are scaled,
     # strings are one-hot encoded.
     for c in frame.columns:

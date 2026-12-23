@@ -7,6 +7,8 @@ real patients.
 To run on real data, place two CSVs at `data/real/development.csv` and
 `data/real/temporal.csv` (git-ignored) and run `python run.py --data real`.
 Both files use the same format: one row per taper attempt, no missing values.
+Every column except `patient_id`, the outcome and the last one is a model
+predictor.
 
 | Column | Type | Coding |
 |---|---|---|
@@ -28,6 +30,7 @@ Both files use the same format: one row per taper attempt, no missing values.
 | `Sz. free interval before withdrawal` | integer | Months |
 | `# of ASM before withdrawal` | integer | Number of antiseizure medications |
 | `IED presence before withdrawal` | 0/1 | Interictal epileptiform discharges on EEG before withdrawal |
+| `Abnormal EEG at start of withdrawal` | 0/1 | Any EEG abnormality (epileptiform discharges or background slowing) at the start of withdrawal. **Not a model predictor**: used only by the Dai 2025 comparator score (`src/comparators.py`). |
 
 Column names, and the count columns staying numeric, matter: columns whose name
 contains `#`, `duration`, `interval` or `age` are always scaled as numbers, and

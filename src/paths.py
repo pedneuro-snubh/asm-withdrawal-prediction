@@ -21,9 +21,6 @@ class Paths:
     def selected_model(self, cohort):
         return os.path.join(self.models, f"selected_{cohort}.joblib")
 
-    def platt_model(self, cohort):
-        return os.path.join(self.models, f"selected_platt_{cohort}.joblib")
-
     def oof(self, cohort):
         return os.path.join(self.development, f"oof_predictions_{cohort}.csv")
 

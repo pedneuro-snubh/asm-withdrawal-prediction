@@ -72,26 +72,6 @@ def calibration_intercept_slope(y_true, y_prob) -> Tuple[float, float]:
     return intercept, slope
 
 
-def calibration_bins(y_true, y_prob):
-    """Quantile bins of predicted probability with Wilson 95% intervals."""
-    yt, yp = np.asarray(y_true, dtype=int), np.asarray(y_prob, dtype=float)
-    n_bins = 5 if len(yt) >= 100 else 3
-    edges = np.quantile(yp, np.linspace(0, 1, n_bins + 1))
-    edges[0], edges[-1] = -np.inf, np.inf
-    xs, ys, lo, hi = [], [], [], []
-    for i in range(n_bins):
-        m = (yp > edges[i]) & (yp <= edges[i + 1])
-        if not m.sum():
-            continue
-        k, n = int(yt[m].sum()), int(m.sum())
-        phat, z = k / n, 1.96
-        centre = (phat + z * z / (2 * n)) / (1 + z * z / n)
-        half = z * np.sqrt(phat * (1 - phat) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-        xs.append(yp[m].mean()); ys.append(phat)
-        lo.append(max(0.0, centre - half)); hi.append(min(1.0, centre + half))
-    return np.array(xs), np.array(ys), np.array(lo), np.array(hi)
-
-
 def net_benefit(y_true, y_prob, thresholds):
     """Net benefit of the model and of treating everyone, at each threshold."""
     y, p = np.asarray(y_true, dtype=int), np.asarray(y_prob, dtype=float)
@@ -104,20 +84,6 @@ def net_benefit(y_true, y_prob, thresholds):
         model.append(tp / n - (fp / n) * w)
         treat_all.append(y.mean() - (1 - y.mean()) * w)
     return np.array(model), np.array(treat_all)
-
-
-def standardized_mean_difference(a, b) -> float:
-    """SMD between two samples; binary columns use the proportion form."""
-    a, b = a.dropna(), b.dropna()
-    if len(a) == 0 or len(b) == 0:
-        return np.nan
-    if a.dtype == bool or b.dtype == bool or set(a.unique()) <= {0, 1}:
-        p1, p2 = float(np.mean(a)), float(np.mean(b))
-        denom = np.sqrt((p1 * (1 - p1) + p2 * (1 - p2)) / 2)
-        return np.nan if denom == 0 else (p1 - p2) / denom
-    m1, m2 = float(np.mean(a)), float(np.mean(b))
-    denom = np.sqrt((np.var(a, ddof=1) + np.var(b, ddof=1)) / 2)
-    return np.nan if denom == 0 else (m1 - m2) / denom
 
 
 # ------------------------------------------------------------- bootstrap CIs
@@ -159,22 +125,3 @@ def patient_bootstrap(y, p, groups, seed) -> Dict[str, Tuple[float, float, float
     point = _transport_point(y, p)
     return {m: (point[m], *np.percentile(draws[m], [2.5, 97.5]).tolist())
             for m in TRANSPORT_METRICS}
-
-
-def auroc_ipa_bootstrap(y, p, seed=42) -> Dict[str, Tuple[float, float, float]]:
-    """Point estimate and percentile 95% CI for AUROC and IPA (one row per patient)."""
-    y, p = np.asarray(y, dtype=int), np.asarray(p, dtype=float)
-    rng = np.random.default_rng(seed)
-    n = len(y)
-    aucs, ipas = [], []
-    for _ in range(N_BOOTSTRAP):
-        idx = rng.integers(0, n, n)
-        yt, yp = y[idx], p[idx]
-        if len(np.unique(yt)) < 2:
-            continue
-        aucs.append(roc_auc_score(yt, yp))
-        ipas.append(ipa(yt, yp))
-    return {
-        "auroc": (roc_auc_score(y, p), *np.percentile(aucs, [2.5, 97.5]).tolist()),
-        "ipa": (ipa(y, p), *np.percentile(ipas, [2.5, 97.5]).tolist()),
-    }

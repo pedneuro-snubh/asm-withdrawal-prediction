@@ -7,7 +7,11 @@ The models estimate the probability that antiseizure medication (ASM)
 withdrawal succeeds, defined as at least 12 months of seizure freedom after
 tapering. They are developed on one sample and validated on a later sample from
 the same hospital (Seoul National University Bundang Hospital), in two cohorts:
-all epilepsies, and self-limited epilepsy syndromes excluded.
+all types of epilepsies, and self-limited epilepsy syndromes excluded.
+
+This repository reproduces the main analysis of the paper: Tables 1 and 2 and
+Figures 2 to 4. The supplementary analyses are described in the paper and its
+appendix.
 
 An online calculator implementing both final models:
 https://pedneuro-snubh.github.io/asm-withdrawal-calculator/
@@ -35,11 +39,23 @@ and takes a few minutes on a laptop.
    tunes hyperparameters by Brier score; the family with the lowest mean
    outer-fold Brier score is selected and refitted on all development data.
 2. **Temporal validation** (`src/temporal.py`). The locked models are applied to
-   the temporal sample with no retuning, reselection or recalibration. A
-   Platt-scaled copy of each selected model, fitted on development data only,
-   is scored as a sensitivity analysis.
+   the temporal sample with no retuning, reselection or recalibration.
 3. **Report** (`src/tables.py`, `src/figures.py`, `src/report.py`). Every table
    and figure is computed from stored predictions; nothing is refitted.
+
+**Existing tools for comparison** (`src/comparator_scores.py`,
+`src/comparators.py`). Two published tools are applied to the same patients,
+without refitting, and their AUROCs are reported in Table 2:
+
+- the Lamberink 2017 nomogram (Lancet Neurol 2017;16:523-31;
+  `nomogram_points`, `recurrence_risk`);
+- the Dai 2025 pediatric score without post-tapering EEG (eClinicalMedicine
+  2025;82:103154, Table S5; `dai_score`).
+
+Table 2 also reports the diagnosis of a self-limited epilepsy syndrome as the
+only predictor. Higher scores mean higher recurrence risk, so the AUROC for
+successful withdrawal ranks patients by the negated score. The comments in
+`src/comparator_scores.py` map each item to the study variables.
 
 ## Outputs
 
@@ -47,16 +63,16 @@ and takes a few minutes on a laptop.
 
 | File | Paper |
 |---|---|
-| `tables/table1_<cohort>.csv` | Table 1, Table S4 |
-| `tables/table2_development.csv` | Table 2 |
-| `tables/table3_transport.csv`, `tables/calibration.csv` | Table 3 |
-| `tables/tableS1_temporal_families.csv` | Table S1 |
-| `tables/tableS2_platt.csv` | Table S2 |
-| `figures/figure2_shap` | Figure 2 |
-| `figures/figureS1_discrimination` | Figure S1 |
-| `figures/figureS2_calibration` | Figure S2 |
-| `figures/figureS3_decision_curve` | Figure S3 |
-| `results.md` | Summary of the selected models |
+| `tables/table1_baseline.csv` | Table 1: baseline characteristics |
+| `tables/table2_performance.csv` | Table 2: selected models, development and temporal validation, with the comparators |
+| `tables/table2_values.csv` | The numbers behind Table 2, unrounded |
+| `figures/figure2_temporal_predictions` | Figure 2: each temporal patient's predicted probability |
+| `figures/figure3_decision_curve` | Figure 3: decision curves in the temporal sample |
+| `figures/figure4_shap` | Figure 4: SHAP summary of the selected models |
+| `results.md` | The selected models and Table 2 on one page |
+
+Tables 1 and 2 are laid out cell for cell as in the paper. Figures are written
+as PNG (600 dpi) and PDF.
 
 `models/` holds the fitted models; `development/` and `temporal/` hold the
 cross-validation summary and per-patient predictions the tables are computed

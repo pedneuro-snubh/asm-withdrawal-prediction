@@ -1,78 +1,59 @@
 """
-One visual style for every figure: Arial metrics (Liberation Sans as the
-metric-compatible substitute), series separated by lightness and line style so
-a greyscale print still reads, and plain axes.
+One visual style for every figure, matching the paper: Times New Roman (Liberation
+Serif and Tinos are metric-compatible substitutes on Linux), large type for
+figures reduced to column width, and series separated by lightness or marker,
+never by hue alone, so a greyscale print still reads.
 """
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# Real Arial first, then the metric-compatible substitutes.
-FONT_STACK = ["Arial", "Liberation Sans", "Helvetica", "Nimbus Sans", "DejaVu Sans"]
+# Real Times New Roman first, then the metric-compatible substitutes.
+FONT_STACK = ["Times New Roman", "Liberation Serif", "Tinos", "Nimbus Roman",
+              "DejaVu Serif"]
 
-INK = "#1E1E24"        # body text and axis lines
+INK = "#1E1E24"        # body text
+AXIS = "#4A4A50"       # axis lines, tick labels and row labels
 MUTED = "#6E6E76"      # captions, secondary annotation
 RULE = "#C9C9D2"       # gridlines, hairlines
+
+# Decision-curve colours.
+MODEL_BLUE = "#2A7DE1"     # the model
+TAPER_ALL = "#F07030"      # taper-all reference
+TAPER_NONE = "#8C8C8C"     # taper-none reference
 
 PRIMARY = "#5D519E"    # development / positive class
 ACCENT = "#C85A2A"     # temporal / the number that fails
 NEUTRAL = "#9B9B9B"    # negative class
 
-# Model families on one axis. Ordered dark-to-light within each hue family so
-# the set stays distinguishable in greyscale; the line styles below do the
-# real work when it does not.
-FAMILY_COLORS = {
-    "lr":   "#5D519E",
-    "enet": "#8F86C4",
-    "svm":  "#2F6F7E",
-    "rf":   "#C85A2A",
-    "gb":   "#8A3B1A",
-    "xgb":  "#4A4A55",
-    "lgbm": "#9B9B9B",
-}
-FAMILY_STYLES = {
-    "lr":   "-",
-    "enet": "--",
-    "svm":  "-.",
-    "rf":   "-",
-    "gb":   "--",
-    "xgb":  "-.",
-    "lgbm": (0, (1, 1)),
-}
-FAMILY_LABELS = {
-    "lr": "Logistic regression (L2)",
-    "enet": "Elastic net",
-    "svm": "Support vector machine",
-    "rf": "Random forest",
-    "gb": "Gradient boosting",
-    "xgb": "XGBoost",
-    "lgbm": "LightGBM",
+DISPLAY_NAMES = {
+    "all_epilepsies": "All types of epilepsies",
+    "self_limited_excluded": "Self-limited epilepsies excluded",
 }
 
-# Point sizes. A figure printed at one journal column is about 8.5 cm wide, so
-# nothing below 7 pt survives; 8 pt is the floor used here.
-SIZE_BASE = 10
-SIZE_TICK = 10
-SIZE_LABEL = 11
-SIZE_TITLE = 12
-SIZE_PANEL = 14        # the bold (a) / (b) tag
-SIZE_SMALL = 9         # in-plot annotation and legends
+# Point sizes: the figures are reduced to column or page width.
+SIZE_BASE = 15
+SIZE_TICK = 14
+SIZE_LABEL = 15
+SIZE_TITLE = 16        # bold "(a) All types of epilepsies (n = 314)"
+SIZE_PANEL = 16
+SIZE_SMALL = 14        # in-plot annotation and legends
 
 RC = {
-    "font.family": "sans-serif",
-    "font.sans-serif": FONT_STACK,
+    "font.family": "serif",
+    "font.serif": FONT_STACK,
     "font.size": SIZE_BASE,
-    "mathtext.fontset": "dejavusans",
+    "mathtext.fontset": "stix",
 
     "text.color": INK,
     "axes.labelcolor": INK,
-    "axes.edgecolor": INK,
-    "xtick.color": INK,
-    "ytick.color": INK,
+    "axes.edgecolor": AXIS,
+    "xtick.color": AXIS,
+    "ytick.color": AXIS,
 
     "axes.labelsize": SIZE_LABEL,
-    "axes.labelweight": "bold",
+    "axes.labelweight": "normal",
     "axes.titlesize": SIZE_TITLE,
     "axes.titleweight": "bold",
     "axes.titlelocation": "left",
@@ -81,7 +62,7 @@ RC = {
     "axes.spines.top": False,
     "axes.spines.right": False,
 
-    "axes.grid": True,
+    "axes.grid": False,
     "axes.grid.axis": "y",
     "grid.color": RULE,
     "grid.linewidth": 0.7,
@@ -105,7 +86,7 @@ RC = {
     "figure.dpi": 150,
     "savefig.dpi": 600,
     "savefig.bbox": "tight",
-    "savefig.pad_inches": 0.04,
+    "savefig.pad_inches": 0.08,
     "pdf.fonttype": 42,     # embed as TrueType, so reviewers can select text
     "ps.fonttype": 42,
 }
@@ -115,6 +96,16 @@ def apply():
     """Install the style globally. Call once, before building any figure."""
     plt.rcdefaults()
     matplotlib.rcParams.update(RC)
+
+
+def panel_title(ax, letter, text, n=None, pad=10):
+    """
+    The panel heading the revised figures use: "(a) All types of epilepsies
+    (n = 314)", bold, flush left, with no em dash and no model name.
+    """
+    label = f"({letter}) {text}" + (f" (n = {n})" if n is not None else "")
+    ax.set_title(label, loc="left", fontsize=SIZE_TITLE, fontweight="bold",
+                 color=INK, pad=pad)
 
 
 def panel_tag(ax, letter, dx=-0.09, dy=1.06):
@@ -128,8 +119,7 @@ def save(fig, out_dir, stem, formats=("png", "pdf")):
     """
     Write one figure under every requested extension and return the paths.
 
-    PDF is what the journal submission wants; PNG at 600 dpi is what goes into
-    the slide deck and the PowerPoint hand-off.
+    PDF for print, PNG at 600 dpi for screens and slides.
     """
     import os
     paths = []

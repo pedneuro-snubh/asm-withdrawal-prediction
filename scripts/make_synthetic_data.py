@@ -24,7 +24,7 @@ COLUMNS = [
     "Epilepsy type", "History of status epilepticus at diagnosis",
     "# of sz. before withdrawal", "Epilepsy duration before withdrawal",
     "Sz. free interval before withdrawal", "# of ASM before withdrawal",
-    "IED presence before withdrawal",
+    "IED presence before withdrawal", "Abnormal EEG at start of withdrawal",
 ]
 PREVALENCE = {
     "Gender": 0.52,
@@ -95,6 +95,10 @@ def generate(n, seed, prefix, repeat_share=0.0, shift=None):
     for col, beta in EFFECTS_CONTINUOUS.items():
         logit += beta * _standardize(df[col])
     df[TARGET] = rng.binomial(1, 1 / (1 + np.exp(-logit)))
+    # Not a model predictor (an input of the Dai 2025 comparator score): any
+    # EEG abnormality, so always abnormal when IEDs are present.
+    df["Abnormal EEG at start of withdrawal"] = np.maximum(
+        df["IED presence before withdrawal"], rng.binomial(1, 0.08, n))
     return df[COLUMNS]
 
 

@@ -6,8 +6,8 @@ Development and temporal validation of the ASM withdrawal models, end to end.
     python run.py --stage temporal     # rerun one stage (development | temporal | report)
 
 Stages run in order: development (nested CV, selection, final fit), temporal
-(locked models scored on the temporal sample, Platt sensitivity analysis),
-report (tables, figures, results.md). Outputs go to results/<data>/.
+(locked models scored on the temporal sample), report (Tables 1-2,
+Figures 2-4, results.md). Outputs go to results/<data>/.
 """
 import argparse
 import logging
@@ -43,9 +43,9 @@ def main():
     if "development" in run:
         development.run(dev, paths, config)
     if "temporal" in run:
-        temporal.run(dev, tmp, paths, config)
+        temporal.run(tmp, paths)
     if "report" in run:
-        tables.build(dev, tmp, paths, config)
+        tables.build(dev, tmp, paths, config, files)
         figures.build(dev, paths, config["random_state"])
         report.build(paths, args.data)
         logging.info(f"Done: {paths.report}")
